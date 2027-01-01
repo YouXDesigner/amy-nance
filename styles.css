@@ -358,7 +358,11 @@ a { color: var(--color-accent); }
   mix-blend-mode: multiply;
 }
 
-.service h4 { margin-bottom: 0.5em; }
+.service h3 {
+  margin-bottom: 0.5em;
+  font-size: 1.31rem;
+  line-height: 1.38;
+}
 
 .service p {
   margin: 0;
@@ -432,6 +436,14 @@ a { color: var(--color-accent); }
   font-size: 1.2rem;
   cursor: pointer;
   list-style: none;
+}
+
+.section-tight > .inset .faq-list summary h2 {
+  margin: 0;
+  font-size: inherit;
+  font-weight: inherit;
+  line-height: inherit;
+  letter-spacing: inherit;
 }
 
 .faq-list summary::-webkit-details-marker { display: none; }
