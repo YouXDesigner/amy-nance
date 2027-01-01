@@ -1,6 +1,7 @@
 User-agent: *
 Allow: /
 
+Disallow: /thanks
 Disallow: /thanks.html
 
 Sitemap: https://amynance.com/sitemap.xml
