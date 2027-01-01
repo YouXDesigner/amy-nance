@@ -152,6 +152,7 @@ a { color: var(--color-accent); }
 
 .site-nav .nav-services {
   line-height: 1;
+  white-space: nowrap;
 }
 
 .site-nav .nav-services-rest::before {
@@ -719,28 +720,17 @@ a { color: var(--color-accent); }
   .site-nav { column-gap: 1.6rem; }
 }
 
-/* Stack Services & Fees; keep first line on nav baseline */
-@media (max-width: 1499px) {
-  .site-nav .nav-services {
-    display: inline-flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 0;
-  }
-
-  .site-nav .nav-services-rest::before {
-    content: none;
-  }
+html.nav-wide .site-nav {
+  display: flex;
+  flex-wrap: nowrap;
+  flex-shrink: 0;
+  justify-content: center;
+  align-items: start;
+  gap: 0.4rem 3.25rem;
 }
 
-@media (min-width: 1500px) {
-  .site-nav {
-    display: flex;
-    flex-wrap: nowrap;
-    justify-content: center;
-    align-items: start;
-    gap: 0.4rem 3.25rem;
-  }
+html.nav-wide .site-nav a {
+  white-space: nowrap;
 }
 
 /* Compact nav: driven by JS when links would overlap the header CTA (and on small screens). */

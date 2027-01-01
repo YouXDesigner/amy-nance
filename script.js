@@ -21,32 +21,38 @@ function updateNavMode() {
   const forceMobile = mobileNavQuery.matches;
   const logo = headerInner.querySelector('.logo');
 
-  document.documentElement.classList.remove('nav-compact', 'nav-compact-mobile');
+  document.documentElement.classList.remove('nav-compact', 'nav-compact-mobile', 'nav-wide');
   siteNav.classList.remove('open');
   navToggle.setAttribute('aria-expanded', 'false');
 
-  // Measure expanded desktop layout before deciding.
-  void headerInner.offsetWidth;
+  const desktopFits = () => {
+    const prevMinWidth = siteNav.style.minWidth;
+    siteNav.style.minWidth = 'max-content';
+    void headerInner.offsetWidth;
 
-  const styles = getComputedStyle(headerInner);
-  const padX = parseFloat(styles.paddingLeft) + parseFloat(styles.paddingRight);
-  const flexGap = parseFloat(styles.columnGap || styles.gap) || 32;
-  const available = headerInner.clientWidth - padX;
-  const needed =
-    (logo ? logo.offsetWidth : 0) +
-    siteNav.scrollWidth +
-    btnHeader.offsetWidth +
-    flexGap * 2 +
-    NAV_CTA_GAP;
+    const navRect = siteNav.getBoundingClientRect();
+    const ctaRect = btnHeader.getBoundingClientRect();
+    const logoRect = logo ? logo.getBoundingClientRect() : null;
+    const overlapsCta = ctaRect.width > 0 && navRect.right + NAV_CTA_GAP > ctaRect.left;
+    const overlapsLogo = Boolean(logoRect && navRect.left < logoRect.right + NAV_CTA_GAP);
+    const overflowsHeader = headerInner.scrollWidth > headerInner.clientWidth + 1;
 
-  const navRect = siteNav.getBoundingClientRect();
-  const ctaRect = btnHeader.getBoundingClientRect();
-  const overlapsCta = ctaRect.width > 0 && navRect.right + NAV_CTA_GAP > ctaRect.left;
-  const overflowsHeader = headerInner.scrollWidth > headerInner.clientWidth + 1;
-  const needsCompact = forceMobile || overlapsCta || overflowsHeader || needed > available;
+    siteNav.style.minWidth = prevMinWidth;
+    return !(overlapsCta || overlapsLogo || overflowsHeader);
+  };
+
+  // Prefer the two-row desktop nav, then switch to one row only if it fits.
+  const needsCompact = forceMobile || !desktopFits();
+  let useWideNav = false;
+  if (!needsCompact) {
+    document.documentElement.classList.add('nav-wide');
+    useWideNav = desktopFits();
+    if (!useWideNav) document.documentElement.classList.remove('nav-wide');
+  }
 
   document.documentElement.classList.toggle('nav-compact', needsCompact);
   document.documentElement.classList.toggle('nav-compact-mobile', forceMobile);
+  document.documentElement.classList.toggle('nav-wide', useWideNav);
 
   if (needsCompact && wasOpen) {
     siteNav.classList.add('open');
@@ -76,6 +82,9 @@ if (typeof mobileNavQuery.addEventListener === 'function') {
   mobileNavQuery.addListener(updateNavMode);
 }
 updateNavMode();
+if (document.fonts && document.fonts.ready) {
+  document.fonts.ready.then(updateNavMode);
+}
 
 document.getElementById('year').textContent = new Date().getFullYear();
 
